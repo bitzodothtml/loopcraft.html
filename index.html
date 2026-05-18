@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>90s OS: Multimedia Studio V6</title>
+  <style>
+    /* 90s OS / Windows 95 Aesthetic */
+    body {
+      margin: 0;
+      background: #008080;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: 'MS Sans Serif', Tahoma, Geneva, sans-serif;
+      color: black;
+      padding-top: 20px;
+      padding-bottom: 40px;
+    }
+
+    #window {
+      background: #c0c0c0;
+      border: 2px solid;
+      border-color: #ffffff #808080 #808080 #ffffff;
+      padding: 2px;
+      box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.5);
+      width: 880px;
+    }
+
+    #title-bar {
+      background: #000080;
+      color: white;
+      padding: 3px 6px;
+      font-weight: bold;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      letter-spacing: 1px;
+    }
+
+    /* Tab System */
+    .tabs {
+      display: flex;
+      margin-top: 10px;
+      padding-left: 2px;
+    }
+
+    .tab {
+      padding: 4px 12px;
+      background: #c0c0c0;
+      border: 2px solid;
+      border-color: #ffffff #808080 #c0c0c0 #ffffff;
+      cursor: pointer;
+      margin-right: 2px;
+      font-size: 12px;
+      border-bottom: none;
+      position: relative;
+      top: 2px;
+    }
+
+    .tab.active {
+      border-color: #ffffff #808080 #c0c0c0 #ffffff;
+      background: #c0c0c0;
+      top: 0;
+      padding-bottom: 6px;
+      font-weight: bold;
+    }
+
+    .tab-content {
+      display: none;
+      border: 2px solid;
+      border-color: #ffffff #808080 #808080 #ffffff;
+      padding: 10px;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    fieldset {
+      border: 2px groove #ffffff;
+      padding: 8px;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    legend {
+      color: #000;
+      font-weight: bold;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    /* 90s Buttons and Selects */
+    button,
+    select,
+    input[type=range],
+    input[type=file] {
+      background: #c0c0c0;
+      color: black;
+      border: 2px solid;
+      border-color: #ffffff #808080 #808080 #ffffff;
+      padding: 3px 6px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 11px;
+      max-width: 160px;
+    }
+
+    button:active {
+      border-color: #808080 #ffffff #ffffff #808080;
+      padding: 4px 5px 2px 7px;
+    }
+
+    .canvas-container {
+      position: relative;
+      margin: 10px auto 0 auto;
+      width: 600px;
+      height: 600px;
+      border: 3px solid;
+      border-color: #808080 #ffffff #ffffff #808080;
+      background: black;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    canvas {
+      image-rendering: pixelated;
+      background: black;
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    /* CRT Scanline Overlay */
+    .scanlines {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+      background-size: 100% 4px, 6px 100%;
+      z-index: 10;
+    }
+
+    .recording {
+      background: #ff0000 !important;
+      color: white !important;
+      border-color: #880000 !important;
+    }
+
+    #export-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      background: #c0c0c0;
+      border: 2px solid;
+      border-color: #ffffff #808080 #808080 #ffffff;
+      margin-top: 10px;
+      font-size: 11px;
+    }
+
+    .export-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="window">
+    <div id="title-bar">
+      <span>MULTIMEDIA_STUDIO_V6.EXE [8BIT_RENDER_ENGINE]</span>
+      <span>_ [] X</span>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('tab-3d')">Shader Studio (8-Bit)</div>
+      <div class="tab" onclick="switchTab('tab-image')">Algorithmic Glitcher</div>
+    </div>
+
+    <div id="tab-3d" class="tab-content active">
+      <div class="control-grid">
+        <fieldset>
+          <legend>SDF Geometry & Space</legend>
+          <label>Base Geometry
+            <select id="shaderShape">
+              <option value="0.0">Crystal Cage</option>
+              <option value="1.0">Diamond Core</option>
+              <option value="2.0">Nested Lattice</option>
+              <option value="3.0">Faceted Prism</option>
+              <option value="4.0">Hollow Gem</option>
+            </select>
+          </label>
+          <label>Space Modifier
+            <select id="shaderMod">
+              <option value="0.0">Normal / None</option>
+              <option value="1.0">Sine Twister</option>
+              <option value="2.0">Liquid Displacement</option>
+              <option value="3.0">Infinite Grid Repetition</option>
+            </select>
+          </label>
+          <label>Camera Zoom
+            <input type="range" id="camZoom" min="1.0" max="8.0" step="0.1" value="3.0">
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend>8-Bit Renderer Settings</legend>
+          <label>Pixelation (Block Size)
+            <select id="pixelSize">
+              <option value="1.0">1x (Raw / HD)</option>
+              <option value="2.0">2x (PS1 / N64)</option>
+              <option value="4.0">4x (SNES / Sega)</option>
+              <option value="8.0" selected>8x (NES / Gameboy)</option>
+            </select>
+          </label>
+          <label>Color Depth
+            <select id="colorBands">
+              <option value="255.0">24-Bit (True Color)</option>
+              <option value="16.0">8-Bit (Banded)</option>
+              <option value="6.0">4-Bit (Crunchy)</option>
+              <option value="3.0">2-Bit (Gameboy/Mac)</option>
+            </select>
+          </label>
+          <label>Palette
+            <select id="shaderPalette">
+              <option value="gameboy">DMG Gameboy (Greens)</option>
+              <option value="nes">Famicom/NES (Blue/Red)</option>
+              <option value="neon">Arcade Vapor (Cyan/Mag)</option>
+              <option value="matrix">Terminal (Dark Green)</option>
+              <option value="mono">Macintosh (B&W)</option>
+            </select>
+          </label>
+        </fieldset>
+      </div>
+    </div>
+
+    <div id="tab-image" class="tab-content">
+      <div class="control-grid">
+        <fieldset>
+          <legend>I/O & Masking</legend>
+          <label>Base Image <input type="file" id="imageUpload" accept="image/*"></label>
+          <label>B&W Mask <input type="file" id="maskUpload" accept="image/*"></label>
+          <label>Phase
+            <select id="animPhase">
+              <option value="normal">In-Out (Hypnotic Melt)</option>
+              <option value="reverse">Out-In (Reverse Melt)</option>
+            </select>
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend>Sort Engine Variables</legend>
+          <label>Sort By
+            <select id="sortLogic">
+              <option value="luma">Luma (Perceptual)</option>
+              <option value="intensity">Intensity (Avg)</option>
+              <option value="hue">Hue (Color Phase)</option>
+              <option value="sat">Saturation</option>
+            </select>
+          </label>
+          <label>Seed (Trigger)
+            <select id="seedMode">
+              <option value="threshold">Value Threshold</option>
+              <option value="edge">Edge Detection</option>
+            </select>
+          </label>
+          <label>Axis
+            <select id="sortAxis">
+              <option value="y">Vertical Drip (Y)</option>
+              <option value="x">Horizontal Streak (X)</option>
+            </select>
+          </label>
+        </fieldset>
+        <fieldset style="grid-column: span 2;">
+          <legend>Dynamic Constraints</legend>
+          <div style="display:flex; justify-content: space-around; gap: 20px;">
+            <label>Threshold <input type="range" id="glitchInt" min="10" max="255" value="120"></label>
+            <label>Max Interval (Streak) <input type="range" id="maxInterval" min="10" max="300" value="300"></label>
+          </div>
+        </fieldset>
+      </div>
+    </div>
+
+    <div class="canvas-container">
+      <canvas id="glCanvas" width="600" height="600" style="display:block;"></canvas>
+      <canvas id="canvas" width="600" height="600" style="display:none;"></canvas>
+      <div class="scanlines" id="scanlineOverlay"></div>
+    </div>
+
+    <div id="export-bar">
+      <div class="export-controls">
+        <label><input type="checkbox" id="scanlines" checked> CRT</label>
+        <select id="exportFps">
+          <option value="2">30 FPS (Standard)</option>
+          <option value="4">15 FPS (Crunchy)</option>
+          <option value="1">60 FPS (Raw)</option>
+        </select>
+      </div>
+      <button id="gif">Render Loop (.GIF)</button>
+    </div>
+  </div>
+
+  <script src="gif.js"></script>
+
+  <script>
+    // --- GLOBALS & SHARED LOGIC ---
+    const canvas2d = document.getElementById("canvas");
+    const glCanvas = document.getElementById("glCanvas");
+    const ctx = canvas2d.getContext("2d", { willReadFrequently: true });
+    const gl = glCanvas.getContext("webgl", { preserveDrawingBuffer: true });
+    const W = 600, H = 600;
+
+    const TOTAL_FRAMES = 360;
+    let currentFrame = 0;
+    let isRecording = false;
+    let activeTab = 'tab-3d';
+
+    function switchTab(tabId) {
+      if (isRecording) return;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      event.target.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+      activeTab = tabId;
+
+      if (tabId === 'tab-3d') {
+        glCanvas.style.display = 'block';
+        canvas2d.style.display = 'none';
+      } else {
+        glCanvas.style.display = 'none';
+        canvas2d.style.display = 'block';
+      }
+    }
+
+    document.getElementById("scanlines").onchange = e => {
+      document.getElementById("scanlineOverlay").style.display = e.target.checked ? "block" : "none";
+    }
+
+    // ==========================================
+    // MODULE 1: WEBGL SHADER GENERATOR (8-BIT)
+    // ==========================================
+    const vertexShaderSource = `
+  attribute vec2 a_position;
+  void main() {
+    gl_Position = vec4(a_position, 0.0, 1.0);
+  }
+`;
+
+    const fragmentShaderSource = `
+  precision mediump float;
+  uniform float u_time;
+  uniform vec2 u_resolution;
+  
+  // Settings Uniforms
+  uniform float u_shape;
+  uniform float u_mod;
+  uniform float u_zoom;
+  uniform float u_pixelSize;
+  uniform float u_colorBands;
+  uniform float u_rotX;
+  uniform float u_rotY;
+  uniform vec3 u_col1;
+  uniform vec3 u_col2;
+
+  #define PI 3.14159265359
+  #define MAX_STEPS 80
+  #define SURF_DIST 0.01
+  #define MAX_DIST 50.0
+
+  // 2D Rotation Matrix
+  mat2 rot(float a) {
+      float s = sin(a), c = cos(a);
+      return mat2(c, -s, s, c);
+  }
+
+  // Primitive SDFs
+  float sdSphere(vec3 p, float s) { return length(p) - s; }
+  float sdBox(vec3 p, vec3 b) {
+    vec3 q = abs(p) - b;
+    return length(max(q,0.0)) + min(max(q.x,max(q.y,q.z)),0.0);
+  }
+  float sdOctahedron(vec3 p, float s) {
+    p = abs(p);
+    return (p.x+p.y+p.z-s)*0.57735027;
+  }
+  float sdTorus(vec3 p, vec2 t) {
+      vec2 q = vec2(length(p.xz)-t.x, p.y);
+      return length(q)-t.y;
+  }
+  
+  // Dithering Function for 8-bit feel
+  float dither(vec2 uv) {
+      return fract(sin(dot(uv, vec2(12.9898, 78.233))) * 43758.5453) * 0.15;
+  }
+
+  // Smooth easing — slow-fast-slow like a musical phrase
+  float ease(float t) {
+      return t * t * (3.0 - 2.0 * t);
+  }
+
+  // Smooth min for liquid blending between shapes
+  float smin(float a, float b, float k) {
+      float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+      return mix(b, a, h) - k * h * (1.0 - h);
+  }
+
+  // Scene Mapping
+  float map(vec3 p) {
+      float t = u_time * PI * 2.0; // 0 to 2*PI, perfect loop
+      
+      // Space Modifiers
+      if (u_mod == 1.0) {
+          float twistAmt = sin(t) * 0.6;
+          p.xz *= rot(p.y * twistAmt);
+      } else if (u_mod == 2.0) {
+          p += 0.12 * sin(p.zxy * 4.0 + t);
+      } else if (u_mod == 3.0) {
+          p = mod(p + 3.0, 6.0) - 3.0;
+      }
+
+      // 3D turntable spin — user offset + auto rotation
+      p.yz *= rot(u_rotX);  // user vertical tilt (drag up/down)
+      p.xz *= rot(u_rotY + t);  // user horizontal offset + turntable spin
+
+      float d = 1000.0;
+
+      if(u_shape == 0.0) {
+          // Crystal Cage — wireframe cube with octahedron gem inside
+          float frame = sdBox(p, vec3(1.2));
+          frame = max(frame, -sdBox(p, vec3(1.3, 0.85, 0.85)));
+          frame = max(frame, -sdBox(p, vec3(0.85, 1.3, 0.85)));
+          frame = max(frame, -sdBox(p, vec3(0.85, 0.85, 1.3)));
+          float gem = sdOctahedron(p, 0.55);
+          d = min(frame, gem);
+
+      } else if(u_shape == 1.0) {
+          // Diamond Core — octahedron shell with sphere core
+          float shell = sdOctahedron(p, 1.4);
+          shell = max(shell, -sdSphere(p, 1.2));
+          float core = sdSphere(p, 0.5);
+          d = min(shell, core);
+
+      } else if(u_shape == 2.0) {
+          // Nested Lattice — two counter-rotating wireframe cubes
+          vec3 q1 = p;
+          float outer = sdBox(q1, vec3(1.3));
+          outer = max(outer, -sdBox(q1, vec3(1.4, 0.9, 0.9)));
+          outer = max(outer, -sdBox(q1, vec3(0.9, 1.4, 0.9)));
+          outer = max(outer, -sdBox(q1, vec3(0.9, 0.9, 1.4)));
+          // inner cage counter-rotates (2 full revolutions = loops perfectly)
+          vec3 q2 = p;
+          q2.xy *= rot(-t * 2.0);
+          float inner = sdBox(q2, vec3(0.65));
+          inner = max(inner, -sdBox(q2, vec3(0.75, 0.4, 0.4)));
+          inner = max(inner, -sdBox(q2, vec3(0.4, 0.75, 0.4)));
+          inner = max(inner, -sdBox(q2, vec3(0.4, 0.4, 0.75)));
+          d = min(outer, inner);
+
+      } else if(u_shape == 3.0) {
+          // Faceted Prism — box morphing to octahedron with carved voids
+          float morph = sin(t) * 0.5 + 0.5;
+          float shape = mix(sdBox(p, vec3(1.0)), sdOctahedron(p, 1.4), morph);
+          vec3 vp = abs(p) - vec3(0.5);
+          float voids = sdSphere(vp, 0.55);
+          d = max(shape, -voids);
+
+      } else if(u_shape == 4.0) {
+          // Hollow Gem — octahedron with box cutout, inner diamond
+          float shell = sdOctahedron(p, 1.5);
+          float cutout = sdBox(p, vec3(0.9));
+          shell = max(shell, -cutout);
+          float gem = sdOctahedron(p, 0.45);
+          d = min(shell, gem);
+      }
+      return d;
+  }
+
+  void main() {
+      // 1. Pixelation (Quantize Coordinates)
+      vec2 coord = gl_FragCoord.xy;
+      if (u_pixelSize > 1.0) {
+          coord = floor(coord / u_pixelSize) * u_pixelSize + (u_pixelSize * 0.5);
+      }
+      vec2 uv = (coord - 0.5 * u_resolution) / u_resolution.y;
+      
+      // Ray Setup
+      vec3 ro = vec3(0.0, 0.0, -u_zoom); 
+      vec3 rd = normalize(vec3(uv, 1.0));
+      
+      // Raymarching
+      float dO = 0.0;
+      float minD = 100.0;
+      for(int i=0; i<MAX_STEPS; i++) {
+          vec3 p = ro + rd * dO;
+          float dS = map(p);
+          minD = min(minD, dS);
+          dO += dS;
+          if(dO > MAX_DIST || abs(dS) < SURF_DIST) break;
+      }
+      
+      vec3 col = vec3(0.0);
+      float t = u_time * PI * 2.0;
+      
+      if(dO < MAX_DIST) {
+          // Hit - Calculate Normals
+          vec3 p = ro + rd * dO;
+          vec2 e = vec2(0.01, 0.0);
+          vec3 n = normalize(vec3(
+              map(p + e.xyy) - map(p - e.xyy),
+              map(p + e.yxy) - map(p - e.yxy),
+              map(p + e.yyx) - map(p - e.yyx)
+          ));
+          
+          // Richer lighting: diffuse + specular + rim
+          vec3 lightDir = normalize(vec3(1.0, 2.0, -2.0));
+          float dif = clamp(dot(n, lightDir), 0.0, 1.0);
+          float ambient = 0.12;
+          
+          // Specular highlight
+          vec3 ref = reflect(-lightDir, n);
+          float spec = pow(max(dot(ref, -rd), 0.0), 24.0);
+          
+          // Rim light for depth
+          float rim = pow(1.0 - max(dot(n, -rd), 0.0), 3.0);
+          
+          col = mix(u_col1, u_col2, dif) + (u_col1 * ambient);
+          col += u_col2 * spec * 0.4;
+          col += mix(u_col1, u_col2, 0.5) * rim * 0.2;
+          
+          // Fog
+          float fog = 1.0 - exp(-0.03 * dO);
+          col = mix(col, vec3(0.0), fog);
+      } else {
+          // Miss - soft glow around shape
+          float glow = 0.04 / (minD + 0.001);
+          col += mix(u_col1, u_col2, 0.5) * glow;
+          
+          // 3D Scrolling Grid Background
+          float planeDist = abs(2.5 / rd.y);
+          if (planeDist < MAX_DIST) {
+              vec3 hit = ro + rd * planeDist;
+              hit.z -= u_time * 8.0; // scrolls exactly 4 cells per loop
+              vec2 grid = fract(hit.xz * 0.5);
+              // Softer, thinner grid lines
+              float lineX = smoothstep(0.92, 0.96, grid.x) + smoothstep(0.08, 0.04, grid.x);
+              float lineY = smoothstep(0.92, 0.96, grid.y) + smoothstep(0.08, 0.04, grid.y);
+              float line = clamp(lineX + lineY, 0.0, 1.0);
+              vec3 gridCol = u_col1 * line * 0.2;
+              float fog = 1.0 - exp(-0.015 * planeDist);
+              col += mix(gridCol, vec3(0.0), fog);
+          }
+      }
+      
+      // 2. Retro Dithering
+      if (u_colorBands < 255.0) {
+          col += dither(coord);
+      }
+      
+      // 3. Color Posterization (Banding)
+      if (u_colorBands < 255.0) {
+          col = floor(col * u_colorBands + 0.5) / u_colorBands;
+      }
+      
+      // Gamma
+      col = pow(col, vec3(0.8));
+      
+      gl_FragColor = vec4(col, 1.0);
+  }
+`;
+
+    function createShader(gl, type, source) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        console.error(gl.getShaderInfoLog(shader));
+        gl.deleteShader(shader);
+        return null;
+      }
+      return shader;
+    }
+
+    const program = gl.createProgram();
+    gl.attachShader(program, createShader(gl, gl.VERTEX_SHADER, vertexShaderSource));
+    gl.attachShader(program, createShader(gl, gl.FRAGMENT_SHADER, fragmentShaderSource));
+    gl.linkProgram(program);
+    gl.useProgram(program);
+
+    const positionBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+    const positionLocation = gl.getAttribLocation(program, "a_position");
+    gl.enableVertexAttribArray(positionLocation);
+    gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
+
+    // Uniform Locations
+    const uTimeLoc = gl.getUniformLocation(program, "u_time");
+    const uResLoc = gl.getUniformLocation(program, "u_resolution");
+    const uShapeLoc = gl.getUniformLocation(program, "u_shape");
+    const uModLoc = gl.getUniformLocation(program, "u_mod");
+    const uZoomLoc = gl.getUniformLocation(program, "u_zoom");
+    const uPixelSizeLoc = gl.getUniformLocation(program, "u_pixelSize");
+    const uColorBandsLoc = gl.getUniformLocation(program, "u_colorBands");
+    const uRotXLoc = gl.getUniformLocation(program, "u_rotX");
+    const uRotYLoc = gl.getUniformLocation(program, "u_rotY");
+    const uCol1Loc = gl.getUniformLocation(program, "u_col1");
+    const uCol2Loc = gl.getUniformLocation(program, "u_col2");
+
+    // Shader State Defaults
+    let sh_shape = 0.0;
+    let sh_mod = 0.0;
+    let sh_zoom = 3.0;
+    let sh_pixelSize = 8.0;
+    let sh_colorBands = 16.0;
+
+    // Default to Gameboy
+    let sh_col1 = hexToRgb("#0fac8b");
+    let sh_col2 = hexToRgb("#d1fbc8");
+
+    function hexToRgb(hex) {
+      const bigint = parseInt(hex.replace('#', ''), 16);
+      return [(bigint >> 16 & 255) / 255, (bigint >> 8 & 255) / 255, (bigint & 255) / 255];
+    }
+
+    document.getElementById("shaderShape").onchange = e => sh_shape = parseFloat(e.target.value);
+    document.getElementById("shaderMod").onchange = e => sh_mod = parseFloat(e.target.value);
+    document.getElementById("camZoom").oninput = e => sh_zoom = parseFloat(e.target.value);
+    document.getElementById("pixelSize").onchange = e => sh_pixelSize = parseFloat(e.target.value);
+    document.getElementById("colorBands").onchange = e => sh_colorBands = parseFloat(e.target.value);
+
+    document.getElementById("shaderPalette").onchange = e => {
+      const p = e.target.value;
+      if (p === "gameboy") { sh_col1 = hexToRgb("#0fac8b"); sh_col2 = hexToRgb("#d1fbc8"); }
+      if (p === "nes") { sh_col1 = hexToRgb("#0058F8"); sh_col2 = hexToRgb("#E40058"); }
+      if (p === "neon") { sh_col1 = hexToRgb("#00FFFF"); sh_col2 = hexToRgb("#FF00FF"); }
+      if (p === "matrix") { sh_col1 = hexToRgb("#00FF00"); sh_col2 = hexToRgb("#003B00"); }
+      if (p === "mono") { sh_col1 = hexToRgb("#FFFFFF"); sh_col2 = hexToRgb("#555555"); }
+    };
+
+    // --- Mouse Drag Rotation ---
+    let userRotX = 0.4;  // default slight downward tilt
+    let userRotY = 0.0;
+    let isDragging = false;
+    let lastMouseX = 0;
+    let lastMouseY = 0;
+
+    glCanvas.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+      glCanvas.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastMouseX;
+      const dy = e.clientY - lastMouseY;
+      userRotY += dx * 0.01;
+      userRotX += dy * 0.01;
+      // Clamp vertical tilt so you don't flip upside down
+      userRotX = Math.max(-1.5, Math.min(1.5, userRotX));
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+      glCanvas.style.cursor = 'grab';
+    });
+
+    glCanvas.style.cursor = 'grab';
+
+    function drawShader(progress) {
+      gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+      gl.uniform1f(uTimeLoc, progress);
+      gl.uniform2f(uResLoc, gl.canvas.width, gl.canvas.height);
+      gl.uniform1f(uShapeLoc, sh_shape);
+      gl.uniform1f(uModLoc, sh_mod);
+      gl.uniform1f(uZoomLoc, sh_zoom);
+      gl.uniform1f(uPixelSizeLoc, sh_pixelSize);
+      gl.uniform1f(uColorBandsLoc, sh_colorBands);
+      gl.uniform1f(uRotXLoc, userRotX);
+      gl.uniform1f(uRotYLoc, userRotY);
+      gl.uniform3fv(uCol1Loc, sh_col1);
+      gl.uniform3fv(uCol2Loc, sh_col2);
+
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
+
+    // ==========================================
+    // MODULE 2: ALGORITHMIC GLITCHER (Untouched)
+    // ==========================================
+    let uploadedImg = new Image();
+    let maskImg = new Image();
+    let baseImageData = null;
+    let maskImageData = null;
+
+    let glitchIntensity = 120;
+    let maxInterval = 300;
+    let sortAxis = "y";
+    let sortLogic = "luma";
+    let seedMode = "threshold";
+    let animPhase = "normal";
+
+    const scale = 3;
+    const imgW = Math.floor(W / scale);
+    const imgH = Math.floor(H / scale);
+
+    document.getElementById('imageUpload').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => { uploadedImg.src = event.target.result; }
+        reader.readAsDataURL(file);
+      }
+    });
+
+    document.getElementById('maskUpload').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => { maskImg.src = event.target.result; }
+        reader.readAsDataURL(file);
+      }
+    });
+
+    function processUploadedImage(img, isMask = false) {
+      const hiddenCanvas = document.createElement('canvas');
+      hiddenCanvas.width = imgW; hiddenCanvas.height = imgH;
+      const hCtx = hiddenCanvas.getContext('2d');
+
+      const ratio = Math.min(imgW / img.width, imgH / img.height);
+      const fitW = img.width * ratio;
+      const fitH = img.height * ratio;
+      const offsetX = (imgW - fitW) / 2;
+      const offsetY = (imgH - fitH) / 2;
+
+      hCtx.fillStyle = 'black'; hCtx.fillRect(0, 0, imgW, imgH);
+      hCtx.drawImage(img, offsetX, offsetY, fitW, fitH);
+      return hCtx.getImageData(0, 0, imgW, imgH);
+    }
+
+    uploadedImg.onload = () => { baseImageData = processUploadedImage(uploadedImg); };
+    maskImg.onload = () => { maskImageData = processUploadedImage(maskImg, true); };
+
+    document.getElementById("glitchInt").oninput = e => { glitchIntensity = parseInt(e.target.value); };
+    document.getElementById("maxInterval").oninput = e => { maxInterval = parseInt(e.target.value); };
+    document.getElementById("sortAxis").onchange = e => { sortAxis = e.target.value; };
+    document.getElementById("sortLogic").onchange = e => { sortLogic = e.target.value; };
+    document.getElementById("seedMode").onchange = e => { seedMode = e.target.value; };
+    document.getElementById("animPhase").onchange = e => { animPhase = e.target.value; };
+
+    function getHue(r, g, b) {
+      let min = Math.min(Math.min(r, g), b), max = Math.max(Math.max(r, g), b);
+      if (min == max) return 0;
+      let hue = 0;
+      if (max == r) hue = (g - b) / (max - min);
+      else if (max == g) hue = 2 + (b - r) / (max - min);
+      else hue = 4 + (r - g) / (max - min);
+      hue = hue * 60;
+      return Math.round(hue < 0 ? hue + 360 : hue);
+    }
+
+    function getSat(r, g, b) {
+      let min = Math.min(Math.min(r, g), b), max = Math.max(Math.max(r, g), b);
+      return max === 0 ? 0 : ((max - min) / max) * 255;
+    }
+
+    function getSortValue(r, g, b, logic) {
+      if (logic === "luma") return (r * 0.299 + g * 0.587 + b * 0.114);
+      if (logic === "intensity") return (r + g + b) / 3;
+      if (logic === "hue") return getHue(r, g, b);
+      if (logic === "sat") return getSat(r, g, b);
+      return 0;
+    }
+
+    function drawImageGlitch(progress) {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = 'black'; ctx.fillRect(0, 0, W, H);
+
+      if (!baseImageData) {
+        ctx.fillStyle = 'lime'; ctx.font = '16px monospace';
+        ctx.fillText("WAITING FOR BASE IMAGE...", 20, 30);
+        return;
+      }
+
+      let sineWave = (Math.sin(progress * Math.PI * 2 - Math.PI / 2) + 1) / 2;
+      let meltFactor = animPhase === "normal" ? sineWave : 1 - sineWave;
+      const activeThreshold = 255 - (meltFactor * glitchIntensity);
+      let data = new Uint8ClampedArray(baseImageData.data);
+
+      if (sortAxis === "y") {
+        for (let x = 0; x < imgW; x++) {
+          let startY = -1;
+          let prevVal = -1;
+
+          for (let y = 0; y < imgH; y++) {
+            let i = (y * imgW + x) * 4;
+            let allowed = true;
+            if (maskImageData) {
+              let maskLuma = (maskImageData.data[i] + maskImageData.data[i + 1] + maskImageData.data[i + 2]) / 3;
+              if (maskLuma < 128) allowed = false;
+            }
+
+            let r = data[i], g = data[i + 1], b = data[i + 2];
+            let val = getSortValue(r, g, b, sortLogic);
+            let trigger = false;
+
+            if (seedMode === "threshold") { trigger = val > activeThreshold; }
+            else if (seedMode === "edge") {
+              if (prevVal !== -1 && Math.abs(val - prevVal) > (activeThreshold * 0.2)) trigger = true;
+              prevVal = val;
+            }
+
+            if (trigger && allowed) {
+              if (startY === -1) startY = y;
+              if (startY !== -1 && (y - startY) > maxInterval * meltFactor) {
+                sortSegment(data, x, startY, y, imgW, "y", sortLogic); startY = -1;
+              }
+            } else {
+              if (startY !== -1) { sortSegment(data, x, startY, y - 1, imgW, "y", sortLogic); startY = -1; }
+            }
+          }
+          if (startY !== -1) sortSegment(data, x, startY, imgH - 1, imgW, "y", sortLogic);
+        }
+      } else {
+        for (let y = 0; y < imgH; y++) {
+          let startX = -1;
+          let prevVal = -1;
+
+          for (let x = 0; x < imgW; x++) {
+            let i = (y * imgW + x) * 4;
+            let allowed = true;
+            if (maskImageData) {
+              let maskLuma = (maskImageData.data[i] + maskImageData.data[i + 1] + maskImageData.data[i + 2]) / 3;
+              if (maskLuma < 128) allowed = false;
+            }
+
+            let r = data[i], g = data[i + 1], b = data[i + 2];
+            let val = getSortValue(r, g, b, sortLogic);
+            let trigger = false;
+
+            if (seedMode === "threshold") { trigger = val > activeThreshold; }
+            else if (seedMode === "edge") {
+              if (prevVal !== -1 && Math.abs(val - prevVal) > (activeThreshold * 0.2)) trigger = true;
+              prevVal = val;
+            }
+
+            if (trigger && allowed) {
+              if (startX === -1) startX = x;
+              if (startX !== -1 && (x - startX) > maxInterval * meltFactor) {
+                sortSegment(data, startX, y, x, imgW, "x", sortLogic); startX = -1;
+              }
+            } else {
+              if (startX !== -1) { sortSegment(data, startX, y, x - 1, imgW, "x", sortLogic); startX = -1; }
+            }
+          }
+          if (startX !== -1) sortSegment(data, startX, y, imgW - 1, imgW, "x", sortLogic);
+        }
+      }
+
+      for (let y = 0; y < imgH; y++) {
+        for (let x = 0; x < imgW; x++) {
+          let i = (y * imgW + x) * 4;
+          ctx.fillStyle = `rgb(${data[i]},${data[i + 1]},${data[i + 2]})`;
+          ctx.fillRect(x * scale, y * scale, scale, scale);
+        }
+      }
+    }
+
+    function sortSegment(data, pos1, pos2, endPos, w, axis, logic) {
+      let segment = [];
+      if (axis === "y") {
+        let x = pos1;
+        for (let y = pos2; y <= endPos; y++) {
+          let i = (y * w + x) * 4;
+          segment.push({ r: data[i], g: data[i + 1], b: data[i + 2], a: data[i + 3], sortVal: getSortValue(data[i], data[i + 1], data[i + 2], logic) });
+        }
+        segment.sort((a, b) => a.sortVal - b.sortVal);
+        for (let y = pos2; y <= endPos; y++) {
+          let i = (y * w + x) * 4;
+          let p = segment[y - pos2];
+          data[i] = p.r; data[i + 1] = p.g; data[i + 2] = p.b; data[i + 3] = p.a;
+        }
+      } else {
+        let y = pos2;
+        for (let x = pos1; x <= endPos; x++) {
+          let i = (y * w + x) * 4;
+          segment.push({ r: data[i], g: data[i + 1], b: data[i + 2], a: data[i + 3], sortVal: getSortValue(data[i], data[i + 1], data[i + 2], logic) });
+        }
+        segment.sort((a, b) => a.sortVal - b.sortVal);
+        for (let x = pos1; x <= endPos; x++) {
+          let i = (y * w + x) * 4;
+          let p = segment[x - pos1];
+          data[i] = p.r; data[i + 1] = p.g; data[i + 2] = p.b; data[i + 3] = p.a;
+        }
+      }
+    }
+
+    // ==========================================
+    // MAIN RENDER LOOP & EXPORT ENGINE
+    // ==========================================
+    function animate() {
+      if (!isRecording) {
+        const progress = (currentFrame % TOTAL_FRAMES) / TOTAL_FRAMES;
+        if (activeTab === 'tab-3d') { drawShader(progress); }
+        else { drawImageGlitch(progress); }
+
+        currentFrame++;
+        requestAnimationFrame(animate);
+      }
+    }
+
+    document.getElementById("gif").onclick = () => {
+      if (typeof GIF === 'undefined') { alert("GIF library not found. Ensure gif.js is loaded."); return; }
+
+      const btn = document.getElementById("gif");
+      if (isRecording) return;
+      isRecording = true;
+      btn.innerText = "Compressing Data... Wait";
+      btn.classList.add("recording");
+
+      const resScale = 1.0; // Always 600x600 output
+      const frameStep = parseInt(document.getElementById("exportFps").value);
+
+      const finalW = W * resScale;
+      const finalH = H * resScale;
+
+      const tempCanvas = document.createElement("canvas");
+      tempCanvas.width = finalW;
+      tempCanvas.height = finalH;
+      const tCtx = tempCanvas.getContext("2d");
+
+      const gif = new GIF({
+        workers: 2,
+        quality: 15,
+        width: finalW,
+        height: finalH,
+        workerScript: 'gif.worker.js'
+      });
+
+      setTimeout(() => {
+        for (let f = 0; f < TOTAL_FRAMES; f += frameStep) {
+          const p = f / TOTAL_FRAMES;
+          let sourceCanvas;
+
+          if (activeTab === 'tab-3d') {
+            drawShader(p);
+            sourceCanvas = glCanvas;
+          } else {
+            drawImageGlitch(p);
+            sourceCanvas = canvas2d;
+          }
+
+          if (resScale < 1.0) {
+            tCtx.drawImage(sourceCanvas, 0, 0, finalW, finalH);
+            gif.addFrame(tempCanvas, { copy: true, delay: (1000 / 60) * frameStep });
+          } else {
+            gif.addFrame(sourceCanvas, { copy: true, delay: (1000 / 60) * frameStep });
+          }
+        }
+
+        gif.on('finished', blob => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          const mbSize = (blob.size / (1024 * 1024)).toFixed(2);
+          console.log(`Rendered File Size: ${mbSize} MB`);
+
+          a.download = activeTab === 'tab-3d' ? `SHADER_LOOP_${mbSize}MB.gif` : `GLITCH_${mbSize}MB.gif`;
+          a.click();
+
+          isRecording = false;
+          btn.innerText = "Render Loop (.GIF)";
+          btn.classList.remove("recording");
+          animate();
+        });
+
+        gif.render();
+      }, 100);
+    };
+
+    animate();
+  </script>
+</body>
+
+</html>
